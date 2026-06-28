@@ -49,6 +49,7 @@ THIRD_PARTY_APPS = [
     'oauth2_provider',
     'djoser',
     'social_django',
+    'rest_framework_simplejwt.token_blacklist',
 ]
 
 LOCAL_APPS = [
@@ -60,7 +61,7 @@ LOCAL_APPS = [
 INSTALLED_APPS = COMMON_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
-    'corsheaders.Middleware.CorsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',

@@ -4,7 +4,7 @@ from includes.helpers import PrimaryKeyMixin, DateHistoryMixin, InvalidInputErro
 from .manager import CustomUserManager
 
 import re
-from datetime import datetime, timezone
+from django.utils import timezone
 
 
 """
@@ -14,15 +14,17 @@ authentication system.
 
 
 class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
+
+    username = None
+
     email = dj_models.EmailField(unique=True)
     phone = dj_models.CharField(max_length=15, blank=True, null=True)
-    is_email_verified = dj_models.BooleanField(default=False)
     is_phone_verified = dj_models.BooleanField(default=False)
     profile_picture = dj_models.ImageField(upload_to='', blank=True, null=True)
     date_created = dj_models.DateTimeField(auto_now_add=True)
     last_login_ip = dj_models.GenericIPAddressField(blank=True, null=True)
     is_active = dj_models.BooleanField(default=True)
-    is_superusr = dj_models.BooleanField(default=False)
+    is_superuser = dj_models.BooleanField(default=False)
     failed_login_attempts = dj_models.IntegerField(default=0)
     email_verification_datetime = dj_models.DateTimeField(blank=True, null=True)
     phone_verification_datetime = dj_models.DateTimeField(blank=True, null=True)
