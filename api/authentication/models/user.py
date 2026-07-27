@@ -19,7 +19,6 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
 
     email = dj_models.EmailField(unique=True)
     phone = dj_models.CharField(max_length=15, blank=True, null=True)
-    is_phone_verified = dj_models.BooleanField(default=False)
     profile_picture = dj_models.ImageField(upload_to='', blank=True, null=True)
     date_created = dj_models.DateTimeField(auto_now_add=True)
     last_login_ip = dj_models.GenericIPAddressField(blank=True, null=True)
@@ -58,11 +57,11 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
         
         return value
     
-    def validate_phone_no(self):
-        if self.phone:
-            pattern = re.compile(r"^\+[1-9]\d{1,14}$")
-            if not pattern.match(self.phone):
-                raise InvalidInputError("Invalid phone number format")
+    # def validate_phone_no(self):
+    #     if self.phone:
+    #         pattern = re.compile(r"^\+[1-9]\d{1,14}$")
+    #         if not pattern.match(self.phone):
+    #             raise InvalidInputError("Invalid phone number format")
             
 
     def clean_names(self):
@@ -80,9 +79,9 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
     def is_email_verified(self) -> bool:
         return self.email_verification_datetime is not None
     
-    @property
-    def is_phone_verified(self) -> bool:
-        return self.phone_verification_datetime is not None
+    # @property
+    # def is_phone_verified(self) -> bool:
+    #     return self.phone_verification_datetime is not None
     
 
     @property

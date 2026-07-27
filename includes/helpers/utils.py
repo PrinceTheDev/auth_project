@@ -8,7 +8,7 @@ def generate_otp(length: int) -> str:
     """Generates a random OTP of the specifued length"""
 
     if length < 1:
-        raise InvalidInputError("Lenngth must be greater than 1")
+        raise InvalidInputError("Length must be greater than 1")
     
     otp_char = string.digits[1:]
     first_char = random.choice(string.digits[1:])
