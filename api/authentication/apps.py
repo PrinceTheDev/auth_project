@@ -6,4 +6,4 @@ class AuthenticationConfig(AppConfig):
     name = "api.authentication"
 
     def ready(self):
-        import api.authentication.signals
+        pass

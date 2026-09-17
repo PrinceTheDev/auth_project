@@ -2,10 +2,10 @@ from django.db import models as dj_models
 from django.conf import settings
 
 
-
 """
 Model set for rate limiting and tracking failed login attempts.
 """
+
 
 class LoginAttempt(dj_models.Model):
     user = dj_models.ForeignKey(
@@ -13,7 +13,7 @@ class LoginAttempt(dj_models.Model):
         on_delete=dj_models.SET_NULL,
         related_name="login_attempts",
         null=True,
-        blank=True
+        blank=True,
     )
     email = dj_models.EmailField(db_index=True)
     ip_address = dj_models.GenericIPAddressField()

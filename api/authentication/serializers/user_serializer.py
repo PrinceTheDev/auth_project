@@ -1,8 +1,6 @@
 from rest_framework import serializers
-from rest_framework import exceptions as drf_exceptions
 from rest_framework.validators import UniqueValidator
 from includes.helpers import validate_password, APIResponseSerializer
-from rest_framework import exceptions as drf_exceptions
 from api.authentication.enums import OTPServiceEnums
 from api.authentication.models import User
 
@@ -10,14 +8,17 @@ from api.authentication.models import User
 class UserRegistrationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(
         required=True,
-        validators=[UniqueValidator(
-            queryset=User.objects.all(),
-            message="This user already exists."
-        )],
+        validators=[
+            UniqueValidator(
+                queryset=User.objects.all(), message="This user already exists."
+            )
+        ],
     )
     first_name = serializers.CharField(required=True)
     last_name = serializers.CharField(required=True)
-    password = serializers.CharField(required=True, write_only=True, validators=[validate_password])
+    password = serializers.CharField(
+        required=True, write_only=True, validators=[validate_password]
+    )
 
     class Meta:
         model = User
@@ -27,14 +28,13 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             "last_name",
             "password",
         ]
-        
-    def create(self, validated_data: dict) -> User:
 
+    def create(self, validated_data: dict) -> User:
         return User.objects.create_user(
             email=validated_data["email"],
             first_name=validated_data["first_name"].capitalize(),
             last_name=validated_data["last_name"].capitalize(),
-            password=validated_data["password"]
+            password=validated_data["password"],
         )
 
 
@@ -47,6 +47,7 @@ class UserRegistrationResponseSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
         ]
+
 
 class UserResgistrationAPIResponseSerializer(APIResponseSerializer):
     data = UserRegistrationResponseSerializer(read_only=True)
@@ -62,8 +63,10 @@ class UserLoginResponseSerializer(serializers.Serializer):
     is_admin = serializers.BooleanField(required=True)
     is_superuser = serializers.BooleanField(required=True)
 
+
 class UserLoginAPIResponseSerializer(APIResponseSerializer):
     data = UserLoginResponseSerializer(required=True)
+
 
 class ExchangeLoginCodeQuerySerializer(serializers.Serializer):
     code = serializers.CharField(required=True)

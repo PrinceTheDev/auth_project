@@ -1,10 +1,7 @@
 from django.utils import timezone
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
-from rest_framework_simplejwt .views import (
-    TokenObtainPairView,
-    TokenRefreshView
-)
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
@@ -12,21 +9,22 @@ from includes.helpers import api_response, InvalidInputError
 from api.authentication.models import UserSession
 from api.authentication.serializers import (
     SessionTokenObtainPairSerializer,
-    SessionTokenRefreshSerializer
+    SessionTokenRefreshSerializer,
 )
-
 
 
 class SessionTokenObtainPairView(TokenObtainPairView):
     permission_classes = [AllowAny]
     serializer_class = SessionTokenObtainPairSerializer
 
+
 class SessionTokenRefreshView(TokenRefreshView):
     permission_classes = [AllowAny]
     serializer_class = SessionTokenRefreshSerializer
 
+
 class LogoutView(APIView):
-    """ Revoke the session bound to one refresh token and blacklist it"""
+    """Revoke the session bound to one refresh token and blacklist it"""
 
     permission_classes = [IsAuthenticated]
 
@@ -55,7 +53,7 @@ class LogoutView(APIView):
 
 
 class LogoutAllView(APIView):
-    """ Revoke all sessions for the user """
+    """Revoke all sessions for the user"""
 
     permission_classes = [IsAuthenticated]
 
@@ -67,5 +65,5 @@ class LogoutAllView(APIView):
 
         return api_response(
             message="All sessions successfully logged out",
-            data={"revoked_sessions_count": revoked}
+            data={"revoked_sessions_count": revoked},
         )

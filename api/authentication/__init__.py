@@ -1,12 +1,4 @@
-from api.authentication.enums import(
-    OTPServiceEnums
-)
+from api.authentication.enums import OTPServiceEnums
 
 
-
-
-
-__all__ = [
-
-    "OTPServiceEnums"
-]
+__all__ = ["OTPServiceEnums"]

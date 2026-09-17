@@ -1,6 +1,5 @@
-from django.db import models as dj_models 
+from django.db import models as dj_models
 import uuid
-
 
 
 class PrimaryKeyMixin(dj_models.Model):

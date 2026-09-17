@@ -6,8 +6,8 @@ from .user_serializer import (
     UserLoginResponseSerializer,
     UserLoginAPIResponseSerializer,
     ExchangeLoginCodeQuerySerializer,
-    OTPVerificationSerializer
-    )
+    OTPVerificationSerializer,
+)
 from .token_serializers import (
     SessionTokenObtainPairSerializer,
     SessionTokenRefreshSerializer,

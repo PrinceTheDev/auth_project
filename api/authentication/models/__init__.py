@@ -6,13 +6,11 @@ from .user_session import UserSession
 from .otp_verification import OTPVerificationToken
 
 
-
-
 __all__ = [
     "CustomUserManager",
     "User",
     "LoginAttempt",
     "SocialAuthToken",
-    'OTPVerificationToken',
-    'UserSession',
+    "OTPVerificationToken",
+    "UserSession",
 ]

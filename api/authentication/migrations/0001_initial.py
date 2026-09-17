@@ -8,113 +8,284 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('auth', '0012_alter_user_first_name_max_length'),
+        ("auth", "0012_alter_user_first_name_max_length"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='User',
+            name="User",
             fields=[
-                ('password', models.CharField(max_length=128, verbose_name='password')),
-                ('last_login', models.DateTimeField(blank=True, null=True, verbose_name='last login')),
-                ('first_name', models.CharField(blank=True, max_length=150, verbose_name='first name')),
-                ('last_name', models.CharField(blank=True, max_length=150, verbose_name='last name')),
-                ('is_staff', models.BooleanField(default=False, help_text='Designates whether the user can log into this admin site.', verbose_name='staff status')),
-                ('date_joined', models.DateTimeField(default=django.utils.timezone.now, verbose_name='date joined')),
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('email', models.EmailField(max_length=254, unique=True)),
-                ('phone', models.CharField(blank=True, max_length=15, null=True)),
-                ('profile_picture', models.ImageField(blank=True, null=True, upload_to='')),
-                ('last_login_ip', models.GenericIPAddressField(blank=True, null=True)),
-                ('is_active', models.BooleanField(default=True)),
-                ('is_superuser', models.BooleanField(default=False)),
-                ('failed_login_attempts', models.IntegerField(default=0)),
-                ('email_verification_datetime', models.DateTimeField(blank=True, null=True)),
-                ('phone_verification_datetime', models.DateTimeField(blank=True, null=True)),
-                ('is_locked', models.BooleanField(default=False)),
-                ('groups', models.ManyToManyField(blank=True, help_text='The groups this user belongs to. A user will get all permissions granted to each of their groups.', related_name='user_set', related_query_name='user', to='auth.group', verbose_name='groups')),
-                ('user_permissions', models.ManyToManyField(blank=True, help_text='Specific permissions for this user.', related_name='user_set', related_query_name='user', to='auth.permission', verbose_name='user permissions')),
+                ("password", models.CharField(max_length=128, verbose_name="password")),
+                (
+                    "last_login",
+                    models.DateTimeField(
+                        blank=True, null=True, verbose_name="last login"
+                    ),
+                ),
+                (
+                    "first_name",
+                    models.CharField(
+                        blank=True, max_length=150, verbose_name="first name"
+                    ),
+                ),
+                (
+                    "last_name",
+                    models.CharField(
+                        blank=True, max_length=150, verbose_name="last name"
+                    ),
+                ),
+                (
+                    "is_staff",
+                    models.BooleanField(
+                        default=False,
+                        help_text="Designates whether the user can log into this admin site.",
+                        verbose_name="staff status",
+                    ),
+                ),
+                (
+                    "date_joined",
+                    models.DateTimeField(
+                        default=django.utils.timezone.now, verbose_name="date joined"
+                    ),
+                ),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("email", models.EmailField(max_length=254, unique=True)),
+                ("phone", models.CharField(blank=True, max_length=15, null=True)),
+                (
+                    "profile_picture",
+                    models.ImageField(blank=True, null=True, upload_to=""),
+                ),
+                ("last_login_ip", models.GenericIPAddressField(blank=True, null=True)),
+                ("is_active", models.BooleanField(default=True)),
+                ("is_superuser", models.BooleanField(default=False)),
+                ("failed_login_attempts", models.IntegerField(default=0)),
+                (
+                    "email_verification_datetime",
+                    models.DateTimeField(blank=True, null=True),
+                ),
+                (
+                    "phone_verification_datetime",
+                    models.DateTimeField(blank=True, null=True),
+                ),
+                ("is_locked", models.BooleanField(default=False)),
+                (
+                    "groups",
+                    models.ManyToManyField(
+                        blank=True,
+                        help_text="The groups this user belongs to. A user will get all permissions granted to each of their groups.",
+                        related_name="user_set",
+                        related_query_name="user",
+                        to="auth.group",
+                        verbose_name="groups",
+                    ),
+                ),
+                (
+                    "user_permissions",
+                    models.ManyToManyField(
+                        blank=True,
+                        help_text="Specific permissions for this user.",
+                        related_name="user_set",
+                        related_query_name="user",
+                        to="auth.permission",
+                        verbose_name="user permissions",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'User',
-                'verbose_name_plural': 'Users',
-                'db_table': 'user',
+                "verbose_name": "User",
+                "verbose_name_plural": "Users",
+                "db_table": "user",
             },
         ),
         migrations.CreateModel(
-            name='LoginAttempt',
+            name="LoginAttempt",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('email', models.EmailField(db_index=True, max_length=254)),
-                ('ip_address', models.GenericIPAddressField()),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('is_successful', models.BooleanField(default=False)),
-                ('user', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='login_attempts', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("email", models.EmailField(db_index=True, max_length=254)),
+                ("ip_address", models.GenericIPAddressField()),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("is_successful", models.BooleanField(default=False)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="login_attempts",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'db_table': 'login_attempts',
+                "db_table": "login_attempts",
             },
         ),
         migrations.CreateModel(
-            name='OTPVerificationToken',
+            name="OTPVerificationToken",
             fields=[
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('otp', models.CharField(max_length=6)),
-                ('service', models.CharField(choices=[('EMAIL_VERIFICATION', 'Email Verification'), ('FORGOT_PASSWORD', 'Forgot Password'), ('REACTIVATE_ACCOUNT', 'Reactivate Account')], max_length=225)),
-                ('expires_at', models.DateTimeField()),
-                ('attempts', models.PositiveSmallIntegerField(default=0)),
-                ('is_used', models.BooleanField(default=False)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='otp_tokens', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("otp", models.CharField(max_length=6)),
+                (
+                    "service",
+                    models.CharField(
+                        choices=[
+                            ("EMAIL_VERIFICATION", "Email Verification"),
+                            ("FORGOT_PASSWORD", "Forgot Password"),
+                            ("REACTIVATE_ACCOUNT", "Reactivate Account"),
+                        ],
+                        max_length=225,
+                    ),
+                ),
+                ("expires_at", models.DateTimeField()),
+                ("attempts", models.PositiveSmallIntegerField(default=0)),
+                ("is_used", models.BooleanField(default=False)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="otp_tokens",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'db_table': 'otp_tokens',
-                'indexes': [models.Index(fields=['user', 'service', 'is_used', '-created_at'], name='otp_tokens_user_id_ffb5e4_idx')],
+                "db_table": "otp_tokens",
+                "indexes": [
+                    models.Index(
+                        fields=["user", "service", "is_used", "-created_at"],
+                        name="otp_tokens_user_id_ffb5e4_idx",
+                    )
+                ],
             },
         ),
         migrations.CreateModel(
-            name='SocialAuthToken',
+            name="SocialAuthToken",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('provider', models.CharField(choices=[('google', 'Google'), ('facebook', 'Facebook'), ('twitter', 'Twitter'), ('github', 'GitHub'), ('linkedin', 'LinkedIn')], max_length=50, verbose_name='Social Auth Provider')),
-                ('provider_user_id', models.CharField(max_length=255, verbose_name='Provider User ID')),
-                ('access_token', models.TextField()),
-                ('refresh_token', models.TextField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('expires_at', models.DateTimeField()),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='social_auth_tokens', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "provider",
+                    models.CharField(
+                        choices=[
+                            ("google", "Google"),
+                            ("facebook", "Facebook"),
+                            ("twitter", "Twitter"),
+                            ("github", "GitHub"),
+                            ("linkedin", "LinkedIn"),
+                        ],
+                        max_length=50,
+                        verbose_name="Social Auth Provider",
+                    ),
+                ),
+                (
+                    "provider_user_id",
+                    models.CharField(max_length=255, verbose_name="Provider User ID"),
+                ),
+                ("access_token", models.TextField()),
+                ("refresh_token", models.TextField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("expires_at", models.DateTimeField()),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="social_auth_tokens",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'db_table': 'social_auth_tokens',
-                'constraints': [models.UniqueConstraint(fields=('provider', 'provider_user_id'), name='unique_provider_user')],
+                "db_table": "social_auth_tokens",
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("provider", "provider_user_id"),
+                        name="unique_provider_user",
+                    )
+                ],
             },
         ),
         migrations.CreateModel(
-            name='UserSession',
+            name="UserSession",
             fields=[
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('refresh_token_jti', models.CharField(max_length=64, unique=True)),
-                ('previous_jti', models.CharField(db_index=True, default='', max_length=64, null=True)),
-                ('device_name', models.CharField(blank=True, max_length=255)),
-                ('user_agent', models.TextField(blank=True)),
-                ('ip_address', models.GenericIPAddressField(blank=True, null=True)),
-                ('expires_at', models.DateTimeField()),
-                ('last_used_at', models.DateTimeField(blank=True, null=True)),
-                ('revoked_at', models.DateTimeField(blank=True, null=True)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='user_sessions', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("refresh_token_jti", models.CharField(max_length=64, unique=True)),
+                (
+                    "previous_jti",
+                    models.CharField(
+                        db_index=True, default="", max_length=64, null=True
+                    ),
+                ),
+                ("device_name", models.CharField(blank=True, max_length=255)),
+                ("user_agent", models.TextField(blank=True)),
+                ("ip_address", models.GenericIPAddressField(blank=True, null=True)),
+                ("expires_at", models.DateTimeField()),
+                ("last_used_at", models.DateTimeField(blank=True, null=True)),
+                ("revoked_at", models.DateTimeField(blank=True, null=True)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="user_sessions",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'db_table': 'user_sessions',
-                'indexes': [models.Index(fields=['user', 'revoked_at'], name='user_sessio_user_id_ae2696_idx')],
+                "db_table": "user_sessions",
+                "indexes": [
+                    models.Index(
+                        fields=["user", "revoked_at"],
+                        name="user_sessio_user_id_ae2696_idx",
+                    )
+                ],
             },
         ),
     ]

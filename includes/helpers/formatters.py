@@ -22,4 +22,3 @@ class APIExceptionFormatter(ExceptionFormatter):
                 "errors": errors,
             },
         }
-            

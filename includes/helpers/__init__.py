@@ -7,16 +7,16 @@ from .formatters import APIExceptionFormatter
 from .responses import api_response
 
 
-
 __all__ = [
-    'InvalidInputError',
-    'PrimaryKeyMixin',
-    'DateHistoryMixin',
-    'APIResponseSerializer',
-    'APIPagination',
-    'generate_otp',
-    'validate_password',
-    'get_client_ip',
-    'APIExceptionFormatter',
-    'api_response',
+    "InvalidInputError",
+    "EmailNotVerifiedError",
+    "PrimaryKeyMixin",
+    "DateHistoryMixin",
+    "APIResponseSerializer",
+    "APIPagination",
+    "generate_otp",
+    "validate_password",
+    "get_client_ip",
+    "APIExceptionFormatter",
+    "api_response",
 ]
