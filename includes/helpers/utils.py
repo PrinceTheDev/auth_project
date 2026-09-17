@@ -1,29 +1,37 @@
-import random
-import string
+import secrets
+
 from .errors import InvalidInputError
 
 
 
 def generate_otp(length: int) -> str:
-    """Generates a random OTP of the specifued length"""
+    """Generates a cryptographically secure OTP"""
 
     if length < 1:
-        raise InvalidInputError("Length must be greater than 1")
-    
-    otp_char = string.digits[1:]
-    first_char = random.choice(string.digits[1:])
-    otp = first_char + ''.join(random.choice(otp_char) for _ in range(length - 1))
+        raise InvalidInputError("OTP Length must be greater than 0")
 
-    return otp[:length]
+    return f"{secrets.randbelow(10 ** length):0{length}d}"      # Generates a random number with leading zeros if necessary
+
 
 
 def validate_password(password: str) -> bool:
     """Validates password for user"""
+
     if len(password) < 8:
         raise InvalidInputError("Password must be atleast 8 characters long")
     
-    if not any(c in string.digits for c in password) or not any(
-        c in string.ascii_letters for c in password
-    ):
-        raise InvalidInputError("Password must contain at least one letter and one digit")
+    if not any(c.isdigit() for c in password):
+        raise InvalidInputError("Password must contain at least one digit")
 
+    if not any(c.isalpha() for c in password):
+        raise InvalidInputError("Password must contain at least one character")
+
+
+
+def get_client_ip(request) -> str | None:
+    "Returns the client IP address from the request headers"
+
+    forwarded = request.META.get("HTTP_FORWARDED_FOR")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR")

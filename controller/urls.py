@@ -31,7 +31,8 @@ urlpatterns = [
     path('api/docs/swagger', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/v1/schema/redoc', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 
-    # APPS URLS
-    
+    path('silk/', include('silk.urls', namespace='silk')),
 
+    # APPS URLS
+    path('api/v1/', include('api.authentication.urls')),
 ]

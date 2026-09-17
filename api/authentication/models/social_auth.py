@@ -22,7 +22,7 @@ class SocialAuthToken(dj_models.Model):
     provider_user_id = dj_models.CharField(max_length=255, verbose_name="Provider User ID")
     access_token = dj_models.TextField()
     refresh_token = dj_models.TextField(blank=True, null=True)
-    created_at = dj_models.DateField(auto_now_add=True)
+    created_at = dj_models.DateTimeField(auto_now_add=True)
     expires_at = dj_models.DateTimeField()
 
     class Meta:

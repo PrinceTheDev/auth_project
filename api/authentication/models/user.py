@@ -4,6 +4,7 @@ from includes.helpers import PrimaryKeyMixin, DateHistoryMixin, InvalidInputErro
 from .manager import CustomUserManager
 
 import re
+from datetime import timedelta
 from django.utils import timezone
 
 
@@ -11,6 +12,11 @@ from django.utils import timezone
 This module defines the custom user model for the
 authentication system. 
 """
+
+OTP_COOLDOWN = timedelta(minutes=5) # Cooldown period for requesting a new OTP
+NAME_PATTERN = re.compile(
+    r"[^\W\d_]+(?:[ '’-][^\W\d_]+)*"
+)
 
 
 class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
@@ -20,7 +26,6 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
     email = dj_models.EmailField(unique=True)
     phone = dj_models.CharField(max_length=15, blank=True, null=True)
     profile_picture = dj_models.ImageField(upload_to='', blank=True, null=True)
-    date_created = dj_models.DateTimeField(auto_now_add=True)
     last_login_ip = dj_models.GenericIPAddressField(blank=True, null=True)
     is_active = dj_models.BooleanField(default=True)
     is_superuser = dj_models.BooleanField(default=False)
@@ -45,24 +50,20 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
     
     def save(self, *args, **kwargs):
         self.clean_names()
-        self.validate_phone_no()
         super().save(*args, **kwargs)
 
 
     def validate_name(self, value: str) -> str:
-        if not re.match(r"^[A-Za-z]+([A-Za-z]+)*$", value):
-            raise ValueError("Invalid Name")
+        value = value.strip()
+
         if len(value) < 2 or len(value) > 50:
-            raise ValueError("Name must be between 2 and 50 characters")
-        
+            raise InvalidInputError("Name must be between 2 and 50 characters")
+
+        if not NAME_PATTERN.fullmatch(value):
+            raise InvalidInputError("Name contains invalid characters")
+
         return value
     
-    # def validate_phone_no(self):
-    #     if self.phone:
-    #         pattern = re.compile(r"^\+[1-9]\d{1,14}$")
-    #         if not pattern.match(self.phone):
-    #             raise InvalidInputError("Invalid phone number format")
-            
 
     def clean_names(self):
         if self.first_name:
@@ -86,8 +87,5 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
 
     @property
     def can_request_new_otp(self) -> bool:
-        return (
-            not hasattr(self, "otp_model")
-            or self.otp_model.date_created_at + timezone.timedelta(minutes=5)
-            < timezone.now()
-        )
+        latest = self.otp_tokens.order_by("-created_at").first()
+        return latest is None or timezone.now() - latest.created_at >= OTP_COOLDOWN

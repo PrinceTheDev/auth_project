@@ -52,7 +52,7 @@ SPECTACULAR_SETTINGS = {
 
 DRF_STANDARDIZED_ERRORS = {
     "EXCEPTION_HANDLER_CLASS": "drf_standardized_errors.handler.ExceptionHandler",
-    "EXCEPTION_FORMATTER_CLASS": "includes.helpers. ExceptionFormatter",
+    "EXCEPTION_FORMATTER_CLASS": "includes.helpers.APIExceptionFormatter",
     "ENABLE_IN_DEBUG_FOR_UNHANDLED_EXCEPTIONS": False,
     "NESTED_FIELD_SEPARATOR": ".",
 }
