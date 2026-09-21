@@ -1,6 +1,6 @@
 from django.db import transaction
 from rest_framework import exceptions as drf_exceptions
-from  rest_framework_simplejwt.serializers import (
+from rest_framework_simplejwt.serializers import (
     TokenObtainPairSerializer,
     TokenRefreshSerializer,
 )
@@ -15,7 +15,6 @@ from api.authentication.services.tokens import (
 )
 
 
-
 class SessionTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
         data = super().validate(attrs)
@@ -25,7 +24,7 @@ class SessionTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         if not self.user.is_email_verified:
             raise EmailNotVerifiedError()
-        
+
         refresh = RefreshToken(data["refresh"])
 
         create_user_session(

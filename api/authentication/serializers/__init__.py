@@ -1,13 +1,15 @@
 from .user_serializer import (
     UserRegistrationSerializer,
     UserRegistrationResponseSerializer,
-    UserResgistrationAPIResponseSerializer,
+    UserRegistrationAPIResponseSerializer,
     UserLoginSerializer,
     UserLoginResponseSerializer,
     UserLoginAPIResponseSerializer,
     ExchangeLoginCodeQuerySerializer,
-    OTPVerificationSerializer
-    )
+    OTPVerificationSerializer,
+    NewOTPRequestSerializer,
+    ForgottenPasswordChangeSerializer,
+)
 from .token_serializers import (
     SessionTokenObtainPairSerializer,
     SessionTokenRefreshSerializer,
@@ -17,7 +19,7 @@ from .token_serializers import (
 __all__ = [
     "UserRegistrationSerializer",
     "UserRegistrationResponseSerializer",
-    "UserResgistrationAPIResponseSerializer",
+    "UserRegistrationAPIResponseSerializer",
     "UserLoginSerializer",
     "UserLoginResponseSerializer",
     "UserLoginAPIResponseSerializer",
@@ -25,4 +27,6 @@ __all__ = [
     "OTPVerificationSerializer",
     "SessionTokenObtainPairSerializer",
     "SessionTokenRefreshSerializer",
+    "NewOTPRequestSerializer",
+    "ForgottenPasswordChangeSerializer",
 ]

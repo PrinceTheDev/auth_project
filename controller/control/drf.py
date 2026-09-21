@@ -10,7 +10,6 @@ This module defines how the API handles authentication, permissions, errors, pag
 - Accepts JSON, Form and MultiPart parsers
 """
 
-
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_AUTHENTICATION_CLASSES": [

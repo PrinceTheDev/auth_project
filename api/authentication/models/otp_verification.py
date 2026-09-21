@@ -8,7 +8,7 @@ from api.authentication import OTPServiceEnums
 from .user import User
 
 
-MAX_OTP_ATTEMPTS = 5    # Maximum number of attempts allowed for OTP verification
+MAX_OTP_ATTEMPTS = 5  # Maximum number of attempts allowed for OTP verification
 
 
 class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
@@ -29,13 +29,12 @@ class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
     attempts = dj_models.PositiveSmallIntegerField(default=0)
 
     is_used = dj_models.BooleanField(default=False)
-    
 
     class Meta:
         db_table = "otp_tokens"
 
         indexes = [
-        dj_models.Index(fields=["user", "service", "is_used", "-created_at"]),
+            dj_models.Index(fields=["user", "service", "is_used", "-created_at"]),
         ]
 
     def __str__(self):
@@ -49,10 +48,8 @@ class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
         user: "User",
         service: str,
     ) -> None:
-
         otp_instance = (
-            cls.objects
-            .filter(
+            cls.objects.filter(
                 user=user,
                 service=service,
                 is_used=False,
@@ -75,8 +72,7 @@ class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
             raise InvalidInputError("Invalid OTP")
 
         otp_instance.is_used = True
-        otp_instance.save(update_fields=["is_used"])
-        
+        otp_instance.save(update_fields=["is_used", "updated_at"])
 
 
 ##TODO

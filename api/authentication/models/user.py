@@ -10,22 +10,19 @@ from django.utils import timezone
 
 """
 This module defines the custom user model for the
-authentication system. 
+authentication system.
 """
 
-OTP_COOLDOWN = timedelta(minutes=5) # Cooldown period for requesting a new OTP
-NAME_PATTERN = re.compile(
-    r"[^\W\d_]+(?:[ '’-][^\W\d_]+)*"
-)
+OTP_COOLDOWN = timedelta(minutes=5)  # Cooldown period for requesting a new OTP
+NAME_PATTERN = re.compile(r"[^\W\d_]+(?:[ '’-][^\W\d_]+)*")
 
 
 class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
-
     username = None
 
     email = dj_models.EmailField(unique=True)
     phone = dj_models.CharField(max_length=15, blank=True, null=True)
-    profile_picture = dj_models.ImageField(upload_to='', blank=True, null=True)
+    profile_picture = dj_models.ImageField(upload_to="", blank=True, null=True)
     last_login_ip = dj_models.GenericIPAddressField(blank=True, null=True)
     is_active = dj_models.BooleanField(default=True)
     is_superuser = dj_models.BooleanField(default=False)
@@ -36,22 +33,20 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
 
     objects = CustomUserManager()
 
-    USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['first_name', 'last_name']
-
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["first_name", "last_name"]
 
     class Meta:
-        verbose_name = 'User'
-        verbose_name_plural = 'Users'
-        db_table = 'user'
+        verbose_name = "User"
+        verbose_name_plural = "Users"
+        db_table = "user"
 
     def __str__(self):
         return self.email
-    
+
     def save(self, *args, **kwargs):
         self.clean_names()
         super().save(*args, **kwargs)
-
 
     def validate_name(self, value: str) -> str:
         value = value.strip()
@@ -63,7 +58,6 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
             raise InvalidInputError("Name contains invalid characters")
 
         return value
-    
 
     def clean_names(self):
         if self.first_name:
@@ -72,18 +66,15 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
             self.last_name = self.validate_name(self.last_name)
 
     def get_full_names(self):
-        return " ".join(filter(None, [self.first_name, self.last_name])
-    )
-    
+        return " ".join(filter(None, [self.first_name, self.last_name]))
 
     @property
     def is_email_verified(self) -> bool:
         return self.email_verification_datetime is not None
-    
+
     # @property
     # def is_phone_verified(self) -> bool:
     #     return self.phone_verification_datetime is not None
-    
 
     @property
     def can_request_new_otp(self) -> bool:

@@ -5,6 +5,4 @@ from .jwt import *  # noqa
 from .mail import *  # noqa
 
 
-
-
-__all__ = ["settings", "db", "drf", "jwt", "mail"] #noqa
+__all__ = ["settings", "db", "drf", "jwt", "mail"]  # noqa

@@ -21,5 +21,4 @@ def api_response(*, status: int = 200, message: str = "", data: None) -> Respons
             "data": {} if None else data,
         },
         status=status,
-
     )
