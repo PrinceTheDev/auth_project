@@ -49,7 +49,7 @@ class UserRegistrationResponseSerializer(serializers.ModelSerializer):
         ]
 
 
-class UserResgistrationAPIResponseSerializer(APIResponseSerializer):
+class UserRegistrationAPIResponseSerializer(APIResponseSerializer):
     data = UserRegistrationResponseSerializer(read_only=True)
 
 
@@ -79,3 +79,17 @@ class OTPVerificationSerializer(serializers.Serializer):
 
     def validate(self, attrs: dict) -> dict:
         return attrs
+
+
+class NewOTPRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=False)
+    service = serializers.ChoiceField(choices=OTPServiceEnums.choices, required=True)
+
+    def validate(self, attrs):
+        return attrs
+
+
+class ForgottenPasswordChangeSerializer(serializers.Serializer):
+    otp = serializers.CharField(required=True)
+    email = serializers.EmailField(required=True)
+    password = serializers.CharField(write_only=True, validators=[validate_password])

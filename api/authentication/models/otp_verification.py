@@ -72,7 +72,7 @@ class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
             raise InvalidInputError("Invalid OTP")
 
         otp_instance.is_used = True
-        otp_instance.save(update_fields=["is_used"])
+        otp_instance.save(update_fields=["is_used", "updated_at"])
 
 
 ##TODO
