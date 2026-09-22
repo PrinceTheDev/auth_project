@@ -1,7 +1,12 @@
 from rest_framework.response import Response
 
 
-def api_response(*, status: int = 200, message: str = "", data: None) -> Response:
+def api_response(
+    *,
+    status: int = 200,
+    message: str = "",
+    data=None,
+) -> Response:
     """
     Helper function to create a standardized API response.
 
@@ -18,7 +23,7 @@ def api_response(*, status: int = 200, message: str = "", data: None) -> Respons
             "status": status,
             "success": True,
             "message": message,
-            "data": {} if None else data,
+            "data": {} if data is None else data,
         },
         status=status,
     )

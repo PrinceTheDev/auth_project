@@ -16,9 +16,9 @@ user_router.register("", UserViewSet, basename="user")
 
 urlpatterns = [
     path(
-        "auth/token",
+        "auth/login",
         SessionTokenObtainPairView.as_view(),
-        name="token_obtain_pair",
+        name="login",
     ),
     path(
         "auth/token/refresh",

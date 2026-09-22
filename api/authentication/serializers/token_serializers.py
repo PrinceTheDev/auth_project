@@ -33,6 +33,14 @@ class SessionTokenObtainPairSerializer(TokenObtainPairSerializer):
             request=self.context["request"],
         )
 
+        data["user"] = {
+            "id": self.user.id,
+            "email": self.user.email,
+            "first_name": self.user.first_name,
+            "last_name": self.user.last_name,
+            "is_email_verified": self.user.is_email_verified,
+        }
+
         return data
 
 
