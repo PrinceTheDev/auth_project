@@ -45,7 +45,6 @@ class SessionTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class SessionTokenRefreshSerializer(TokenRefreshSerializer):
-    @transaction.atomic
     def validate(self, attrs):
         raw = attrs["refresh"]
 
@@ -54,26 +53,35 @@ class SessionTokenRefreshSerializer(TokenRefreshSerializer):
         except TokenError as exc:
             raise InvalidToken(str(exc)) from exc
 
-        session, is_replay = get_active_session(
-            jti=str(untyped["jti"]),
-            user_id=untyped["user_id"],
-            lock=True,
-        )
+        is_replay = False
+
+        with transaction.atomic():
+            session, is_replay = get_active_session(
+                jti=str(untyped["jti"]),
+                user_id=str(untyped["user_id"]),
+                lock=True,
+            )
+
+            if is_replay:
+                if session is not None:
+                    session.revoke()
+
+            elif session is None or not session.is_active:
+                session = None
+
+            else:
+                data = super().validate(attrs)
+
+                update_session_after_rotation(
+                    session=session,
+                    refresh_token=RefreshToken(data["refresh"]),
+                )
+
+                return data
 
         if is_replay:
-            if session is not None:
-                session.revoke()
             raise InvalidToken(
                 "Refresh token reuse detected. This session has been revoked"
             )
 
-        if session is None or not session.is_active:
-            raise InvalidToken("Session is inactive.")
-
-        data = super().validate(attrs)
-
-        update_session_after_rotation(
-            session=session,
-            refresh_token=RefreshToken(data["refresh"]),
-        )
-        return data
+        raise InvalidToken("Session is inactive.")

@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import exceptions as rest_exceptions
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
 
 from django.utils import timezone
 from datetime import timedelta
@@ -86,7 +87,7 @@ class UserViewSet(viewsets.GenericViewSet):
             user=user,
             service=service,
             defaults={
-                "otp": otp,
+                "otp_hash": make_password(otp),
                 "expires_at": timezone.now() + timedelta(minutes=10),
                 "attempts": 0,
                 "is_used": False,
