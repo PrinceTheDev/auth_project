@@ -4,6 +4,7 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.utils import timezone
 from django.contrib.auth.hashers import make_password
+from django.core.cache import cache
 from rest_framework.test import APIClient
 
 from api.authentication.enums import OTPServiceEnums
@@ -19,6 +20,7 @@ class AuthenticatedAPITests(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.password = "StrongPassword123"
+        cache.clear()
 
         self.user = User.objects.create_user(
             email="john@example.com",
@@ -338,8 +340,7 @@ class AuthenticatedAPITests(TestCase):
         self.assertEqual(response.status_code, 401)
 
     def test_logout_all_revokes_all_sessions(self):
-        # first_login = self.login()
-
+        self.login()
         second_login = self.login()
 
         self.assertEqual(
@@ -367,3 +368,96 @@ class AuthenticatedAPITests(TestCase):
                 revoked_at__isnull=True,
             ).exists()
         )
+
+    def test_otp_cooldown_is_scoped_to_service(self):
+        user = self.user
+
+        OTPVerificationToken.objects.create(
+            user=user,
+            service=OTPServiceEnums.EMAIL_VERIFICATION.value,
+            otp_hash=make_password("123456"),
+            expires_at=timezone.now() + timedelta(minutes=10),
+        )
+
+        self.assertFalse(
+            user.can_request_new_otp(OTPServiceEnums.EMAIL_VERIFICATION.value)
+        )
+
+        self.assertTrue(user.can_request_new_otp(OTPServiceEnums.FORGOT_PASSWORD.value))
+
+    def test_otp_request_is_throttled_by_email_and_service(self):
+        for _ in range(3):
+            response = self.client.post(
+                "/api/v1/users/otp-request",
+                {
+                    "email": self.user.email,
+                    "service": "FORGOT_PASSWORD",
+                },
+                format="json",
+            )
+
+        response = self.client.post(
+            "/api/v1/users/otp-request",
+            {
+                "email": self.user.email,
+                "service": "FORGOT_PASSWORD",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 429)
+
+    def test_otp_request_throttle_is_scoped_to_service(self):
+        for _ in range(3):
+            self.client.post(
+                "/api/v1/users/otp-request",
+                {
+                    "email": self.user.email,
+                    "service": "FORGOT_PASSWORD",
+                },
+                format="json",
+            )
+
+        response = self.client.post(
+            "/api/v1/users/otp-request",
+            {
+                "email": self.user.email,
+                "service": "EMAIL_VERIFICATION",
+            },
+            format="json",
+        )
+
+        self.assertNotEqual(response.status_code, 429)
+
+    def test_otp_verification_is_throttled_by_ip(self):
+        user = User.objects.create_user(
+            email="otp-limit@example.com",
+            password=self.password,
+            first_name="Otp",
+            last_name="Limit",
+        )
+
+        self.create_otp(user=user, otp="654321")
+
+        for _ in range(20):
+            self.client.post(
+                "/api/v1/users/otp-verification",
+                {
+                    "email": user.email,
+                    "otp": "111111",
+                    "service": "EMAIL_VERIFICATION",
+                },
+                format="json",
+            )
+
+        response = self.client.post(
+            "/api/v1/users/otp-verification",
+            {
+                "email": user.email,
+                "otp": "111111",
+                "service": "EMAIL_VERIFICATION",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 429)

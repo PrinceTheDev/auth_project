@@ -23,6 +23,11 @@ from includes.helpers import (
 )
 from api.authentication.enums import OTPServiceEnums
 from api.authentication.models import OTPVerificationToken
+from api.authentication.throttles import (
+    OTPRequestEmailThrottle,
+    OTPRequestIPThrottle,
+    OTPVerificationIPThrottle,
+)
 from rest_framework_simplejwt.tokens import RefreshToken
 from drf_spectacular.utils import extend_schema_view, extend_schema
 
@@ -142,6 +147,7 @@ class UserViewSet(viewsets.GenericViewSet):
         methods=["post"],
         url_path="otp-verification",
         url_name="otp-verification",
+        throttle_classes=[OTPVerificationIPThrottle],
     )
     def verify_otp(self, request: Request) -> Response:
         serializer = OTPVerificationSerializer(
@@ -214,6 +220,10 @@ class UserViewSet(viewsets.GenericViewSet):
         methods=["post"],
         url_path="otp-request",
         url_name="otp-request",
+        throttle_classes=[
+            OTPRequestEmailThrottle,
+            OTPRequestIPThrottle,
+        ],
     )
     def request_otp(self, request: Request) -> Response:
         serializer = NewOTPRequestSerializer(
@@ -224,7 +234,7 @@ class UserViewSet(viewsets.GenericViewSet):
         service = serializer.validated_data.get("service")
         user = self._validate_user(email)
 
-        if not user.can_request_new_otp:
+        if not user.can_request_new_otp(service):
             raise rest_exceptions.PermissionDenied(
                 detail="You still have an active OTP."
             )

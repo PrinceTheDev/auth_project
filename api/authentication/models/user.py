@@ -76,7 +76,6 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
     # def is_phone_verified(self) -> bool:
     #     return self.phone_verification_datetime is not None
 
-    @property
-    def can_request_new_otp(self) -> bool:
-        latest = self.otp_tokens.order_by("-created_at").first()
+    def can_request_new_otp(self, service) -> bool:
+        latest = self.otp_tokens.filter(service=service).order_by("-created_at").first()
         return latest is None or timezone.now() - latest.created_at >= OTP_COOLDOWN
