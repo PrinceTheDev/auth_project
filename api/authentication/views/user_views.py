@@ -20,7 +20,10 @@ from includes.helpers import (
     APIResponseSerializer,
     generate_otp,
     EmailService,
+    InvalidInputError,
+    api_response,
 )
+
 from api.authentication.enums import OTPServiceEnums
 from api.authentication.models import OTPVerificationToken
 from api.authentication.throttles import (
@@ -32,7 +35,12 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from drf_spectacular.utils import extend_schema_view, extend_schema
 
 
+import logging
+
+
 User = get_user_model()
+
+logger = logging.getLogger(__name__)
 
 
 @extend_schema_view(
@@ -88,15 +96,17 @@ class UserViewSet(viewsets.GenericViewSet):
     def _send_otp_email(self, user, service, otp_length=dj_settings.OTP_LENGTH):
         otp = generate_otp(length=otp_length)
 
-        OTPVerificationToken.objects.update_or_create(
+        OTPVerificationToken.objects.filter(
             user=user,
             service=service,
-            defaults={
-                "otp_hash": make_password(otp),
-                "expires_at": timezone.now() + timedelta(minutes=10),
-                "attempts": 0,
-                "is_used": False,
-            },
+            is_used=False,
+        ).update(is_used=True)
+
+        OTPVerificationToken.objects.create(
+            user=user,
+            service=service,
+            otp_hash=make_password(otp),
+            expires_at=timezone.now() + timedelta(minutes=10),
         )
 
         EmailService.send_email(
@@ -108,7 +118,7 @@ class UserViewSet(viewsets.GenericViewSet):
                 "service": service,
             },
             to_emails=[user.email],
-            fail_silently=True,
+            fail_silently=False,
         )
 
     @action(
@@ -181,21 +191,7 @@ class UserViewSet(viewsets.GenericViewSet):
                 status=status.HTTP_200_OK,
             )
 
-        if service == OTPServiceEnums.FORGOT_PASSWORD.value:
-            OTPVerificationToken.verify_otp(otp=otp, service=service, user=user)
-            return Response(
-                APIResponseSerializer(
-                    {
-                        "status": status.HTTP_200_OK,
-                        "success": True,
-                        "message": "OTP verified successfully.",
-                        "data": {},
-                    }
-                ).data,
-                status=status.HTTP_200_OK,
-            )
-
-        if service == OTPServiceEnums.ACCOUNT_REACTIVATION.value:
+        elif service == OTPServiceEnums.REACTIVATE_ACCOUNT.value:
             OTPVerificationToken.verify_otp(otp=otp, service=service, user=user)
             user.is_active = True
             user.last_login = timezone.now()
@@ -215,6 +211,9 @@ class UserViewSet(viewsets.GenericViewSet):
                 status=status.HTTP_200_OK,
             )
 
+        else:
+            raise InvalidInputError("Unsupported OTP service")
+
     @action(
         detail=False,
         methods=["post"],
@@ -232,37 +231,26 @@ class UserViewSet(viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         email = self._get_email(request, serializer)
         service = serializer.validated_data.get("service")
-        user = self._validate_user(email)
+        user = User.objects.filter(email__iexact=email).first()
 
-        if not user.can_request_new_otp(service):
-            raise rest_exceptions.PermissionDenied(
-                detail="You still have an active OTP."
-            )
+        if user is None:
+            logger.info("OTP request ignored: account not found")
+        else:
+            eligible_for_otp = user.can_request_new_otp(service)
 
-        if service == OTPServiceEnums.EMAIL_VERIFICATION.value:
-            if user.is_email_verified:
-                raise rest_exceptions.PermissionDenied(
-                    detail="Your email is already verified."
-                )
+            if service == OTPServiceEnums.EMAIL_VERIFICATION.value:
+                eligible_for_otp = eligible_for_otp and not user.is_email_verified
+            elif service == OTPServiceEnums.FORGOT_PASSWORD.value:
+                eligible_for_otp = eligible_for_otp and user.is_email_verified
 
-        if service == OTPServiceEnums.FORGOT_PASSWORD.value:
-            if not user.is_email_verified:
-                raise rest_exceptions.PermissionDenied(
-                    detail="Your email is not verified. Please verify your email before requesting a password reset."
-                )
+            if eligible_for_otp:
+                self._send_otp_email(user, service)
+            else:
+                logger.info("OTP request ignored: not eligible for OTP")
 
-        self._send_otp_email(user, service)
-
-        return Response(
-            APIResponseSerializer(
-                {
-                    "status": status.HTTP_200_OK,
-                    "success": True,
-                    "message": "OTP sent successfully",
-                    "data": {},
-                }
-            ).data,
-            status=status.HTTP_200_OK,
+        return api_response(
+            message="If the account is eligible, instructions will be sent.",
+            data={},
         )
 
     @action(
@@ -276,23 +264,29 @@ class UserViewSet(viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data.get("email")
         otp = serializer.validated_data.get("otp")
-        user = self._validate_user(email)
-        OTPVerificationToken.verify_otp(
-            otp=otp, service=OTPServiceEnums.FORGOT_PASSWORD.value, user=user
-        )
-        user.set_password(serializer.validated_data.get("password"))
+        user = User.objects.filter(email__iexact=email).first()
+        new_password = serializer.validated_data.get("password")
+
+        if user is None:
+            raise InvalidInputError("Invalid email or OTP.")
+
+        try:
+            OTPVerificationToken.verify_otp(
+                otp=otp,
+                service=OTPServiceEnums.FORGOT_PASSWORD.value,
+                user=user,
+            )
+
+        except InvalidInputError as exc:
+            logger.info("Password reset rejected: OPT was invalid or expired")
+            raise InvalidInputError("Invalid email or OTP.") from exc
+
+        user.set_password(new_password)
         user.failed_login_attempts = 0
         user.is_locked = False
         user.save()
 
-        return Response(
-            APIResponseSerializer(
-                {
-                    "status": status.HTTP_200_OK,
-                    "success": True,
-                    "message": "Password reset successfully",
-                    "data": {},
-                }
-            ).data,
-            status=status.HTTP_200_OK,
+        return api_response(
+            message="Password has been reset successfully.",
+            data={},
         )

@@ -49,7 +49,7 @@ class LogoutView(APIView):
         ).update(revoked_at=timezone.now(), updated_at=timezone.now())
 
         token.blacklist()
-        return api_response(message="Logged out")
+        return api_response(message="User logged out")
 
 
 class LogoutAllView(APIView):

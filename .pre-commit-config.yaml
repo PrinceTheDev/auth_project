@@ -27,3 +27,13 @@ repos:
     rev: v8.28.0
     hooks:
     - id: gitleaks
+
+
+  - repo: local
+    hooks:
+      - id: django-check
+        name: django system check
+        entry: ./ap_venv/bin/python manage.py check
+        language: system
+        pass_filenames: false
+        types: [python]

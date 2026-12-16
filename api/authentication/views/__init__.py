@@ -6,6 +6,7 @@ from .token_views import (
 )
 
 from .user_views import UserViewSet
+from .session_views import SessionListView, SessionRevokeView
 
 
 __all__ = [
@@ -14,4 +15,6 @@ __all__ = [
     "LogoutView",
     "LogoutAllView",
     "UserViewSet",
+    "SessionListView",
+    "SessionRevokeView",
 ]

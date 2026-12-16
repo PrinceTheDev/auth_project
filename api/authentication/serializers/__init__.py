@@ -14,6 +14,7 @@ from .token_serializers import (
     SessionTokenObtainPairSerializer,
     SessionTokenRefreshSerializer,
 )
+from .session_serializers import UserSessionSerializer
 
 
 __all__ = [
@@ -29,4 +30,5 @@ __all__ = [
     "SessionTokenRefreshSerializer",
     "NewOTPRequestSerializer",
     "ForgottenPasswordChangeSerializer",
+    "UserSessionSerializer",
 ]

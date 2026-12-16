@@ -1,4 +1,5 @@
 from django.db import models as dj_models
+from django.db.models.functions import Lower
 from django.contrib.auth.models import AbstractUser
 from includes.helpers import PrimaryKeyMixin, DateHistoryMixin, InvalidInputError
 from .manager import CustomUserManager
@@ -30,6 +31,7 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
     email_verification_datetime = dj_models.DateTimeField(blank=True, null=True)
     phone_verification_datetime = dj_models.DateTimeField(blank=True, null=True)
     is_locked = dj_models.BooleanField(default=False)
+    locked_until = dj_models.DateTimeField(blank=True, null=True)
 
     objects = CustomUserManager()
 
@@ -40,6 +42,12 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
         verbose_name = "User"
         verbose_name_plural = "Users"
         db_table = "user"
+        constraints = [
+            dj_models.UniqueConstraint(
+                Lower("email"),
+                name="unique_user_email_case_insensitive",
+            ),
+        ]
 
     def __str__(self):
         return self.email
