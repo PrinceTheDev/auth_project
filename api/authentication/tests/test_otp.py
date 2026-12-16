@@ -312,3 +312,38 @@ class OTPTests(AuthAPITestCase):
         self.assertEqual(response.status_code, 400)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.password))
+
+    def test_correct_otp_is_rejected_after_five_wrong_attempts(self):
+        user = User.objects.create_user(
+            email="capped@example.com",
+            password=self.password,
+            first_name="Capped",
+            last_name="User",
+        )
+        self.create_otp(user=user, otp="654321")
+
+        for _ in range(5):
+            response = self.client.post(
+                "/api/v1/users/otp-verification",
+                {
+                    "email": user.email,
+                    "otp": "111111",
+                    "service": OTPServiceEnums.EMAIL_VERIFICATION.value,
+                },
+                format="json",
+            )
+            self.assertEqual(response.status_code, 400)
+
+        response = self.client.post(
+            "/api/v1/users/otp-verification",
+            {
+                "email": user.email,
+                "otp": "654321",
+                "service": OTPServiceEnums.EMAIL_VERIFICATION.value,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        user.refresh_from_db()
+        self.assertFalse(user.is_email_verified)

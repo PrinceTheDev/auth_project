@@ -42,14 +42,15 @@ class SessionsTests(AuthAPITestCase):
         other_user.email_verification_datetime = timezone.now()
         other_user.save(update_fields=["email_verification_datetime"])
 
-        # other_session_data = self.client.post(
-        #     "/api/v1/auth/login",
-        #     {
-        #         "email": other_user.email,
-        #         "password": self.password,
-        #     },
-        #     format="json",
-        # ).data
+        other_login = self.client.post(
+            "/api/v1/auth/login",
+            {
+                "email": other_user.email,
+                "password": self.password,
+            },
+            format="json",
+        )
+        self.assertEqual(other_login.status_code, 200)
 
         own_data = self.login()
         self.authenticate(own_data["access"])
