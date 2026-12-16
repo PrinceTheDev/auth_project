@@ -1,8 +1,5 @@
-from .settings import *  # noqa
-from .db import *  # noqa
-from .drf import *  # noqa
-from .jwt import *  # noqa
-from .mail import *  # noqa
-
-
-__all__ = ["settings", "db", "drf", "jwt", "mail"]  # noqa
+from .settings import *  # noqa: F401,F403
+from .db import *  # noqa: F401,F403
+from .drf import *  # noqa: F401,F403
+from .jwt import *  # noqa: F401,F403
+from .mail import *  # noqa: F401,F403

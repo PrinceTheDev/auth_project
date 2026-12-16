@@ -1,7 +1,7 @@
 PYTHON := ./ap_venv/bin/python3
 MANAGE := $(PYTHON) manage.py
 
-.PHONY: makemigrations migrate db check runserver add commit push save
+.PHONY: makemigrations migrate db check test runserver add commit push save
 
 makemigrations:
 	$(MANAGE) makemigrations
@@ -13,6 +13,9 @@ db: makemigrations migrate
 
 check:
 	$(MANAGE) check
+
+test:
+	$(MANAGE) test --noinput $(ARGS)
 
 runserver:
 	$(MANAGE) runserver

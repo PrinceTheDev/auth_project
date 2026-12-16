@@ -1,33 +1,51 @@
+from django.conf import settings as dj_settings
 from rest_framework import serializers
-from rest_framework.validators import UniqueValidator
-from includes.helpers import validate_password, APIResponseSerializer
+
+from includes.helpers import validate_django_password, APIResponseSerializer
 from api.authentication.enums import OTPServiceEnums
 from api.authentication.models import User
 
 
+def check_new_password(password: str, **user_fields) -> None:
+    """
+    Run AUTH_PASSWORD_VALIDATORS against an unsaved User built from
+    `user_fields`, and report any failure under the "password" field.
+
+    Building an unsaved User costs no database query, so it never reveals
+    whether an account exists.
+    """
+    try:
+        validate_django_password(password, user=User(**user_fields))
+    except serializers.ValidationError as exc:
+        raise serializers.ValidationError({"password": exc.detail}) from exc
+
+
 class UserRegistrationSerializer(serializers.ModelSerializer):
-    email = serializers.EmailField(
-        required=True,
-        validators=[
-            UniqueValidator(
-                queryset=User.objects.all(), message="This user already exists."
-            )
-        ],
-    )
-    first_name = serializers.CharField(required=True)
-    last_name = serializers.CharField(required=True)
-    password = serializers.CharField(
-        required=True, write_only=True, validators=[validate_password]
-    )
+    email = serializers.EmailField()
+    first_name = serializers.CharField(max_length=50)
+    last_name = serializers.CharField(max_length=50)
+    password = serializers.CharField(write_only=True, style={"input_type": "password"})
 
     class Meta:
         model = User
-        fields = [
-            "email",
-            "first_name",
-            "last_name",
-            "password",
-        ]
+        fields = ["email", "first_name", "last_name", "password"]
+
+    def validate_email(self, value: str) -> str:
+        email = value.strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError("This user already exists.")
+        return email
+
+    def validate(self, attrs: dict) -> dict:
+        # Runs after every field validator, so attrs holds clean values
+        # (lowercased email, stripped names) rather than raw input.
+        check_new_password(
+            attrs["password"],
+            email=attrs["email"],
+            first_name=attrs["first_name"],
+            last_name=attrs["last_name"],
+        )
+        return attrs
 
     def create(self, validated_data: dict) -> User:
         return User.objects.create_user(
@@ -74,7 +92,9 @@ class ExchangeLoginCodeQuerySerializer(serializers.Serializer):
 
 class OTPVerificationSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
-    otp = serializers.CharField(required=True, min_length=6, max_length=6)
+    otp = serializers.CharField(
+        min_length=dj_settings.OTP_LENGTH, max_length=dj_settings.OTP_LENGTH
+    )
     service = serializers.ChoiceField(choices=OTPServiceEnums.choices, required=True)
 
     def validate(self, attrs: dict) -> dict:
@@ -90,6 +110,15 @@ class NewOTPRequestSerializer(serializers.Serializer):
 
 
 class ForgottenPasswordChangeSerializer(serializers.Serializer):
-    otp = serializers.CharField(required=True)
-    email = serializers.EmailField(required=True)
-    password = serializers.CharField(write_only=True, validators=[validate_password])
+    email = serializers.EmailField()
+    otp = serializers.CharField(
+        min_length=dj_settings.OTP_LENGTH, max_length=dj_settings.OTP_LENGTH
+    )
+    password = serializers.CharField(write_only=True, style={"input_type": "password"})
+
+    def validate_email(self, value: str) -> str:
+        return value.strip().lower()
+
+    def validate(self, attrs: dict) -> dict:
+        check_new_password(attrs["password"], email=attrs["email"])
+        return attrs

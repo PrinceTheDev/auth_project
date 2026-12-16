@@ -128,8 +128,8 @@ class OTPVerificationTokenAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = ("service", "is_used")
-    exclude = ("otp",)
-    search_fields = ("user__email", "otp")
+    exclude = ("otp_hash",)
+    search_fields = ("user__email",)
     readonly_fields = (
         "id",
         "created_at",

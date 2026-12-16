@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models as dj_models
 from django.utils import timezone
+from django.contrib.auth.hashers import check_password
 
 from includes.helpers import InvalidInputError, PrimaryKeyMixin, DateHistoryMixin
 from api.authentication import OTPServiceEnums
@@ -18,7 +19,7 @@ class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
         related_name="otp_tokens",
     )
 
-    otp = dj_models.CharField(max_length=6)
+    otp_hash = dj_models.CharField(max_length=128)
 
     service = dj_models.CharField(
         max_length=225,
@@ -64,7 +65,7 @@ class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
         if otp_instance.expires_at <= timezone.now():
             raise InvalidInputError("OTP has expired")
 
-        if otp_instance.otp != otp:
+        if not check_password(otp, otp_instance.otp_hash):
             otp_instance.attempts += 1
             if otp_instance.attempts >= MAX_OTP_ATTEMPTS:
                 otp_instance.is_used = True
