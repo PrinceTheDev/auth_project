@@ -16,7 +16,7 @@ authentication system.
 """
 
 OTP_COOLDOWN = timedelta(minutes=5)  # Cooldown period for requesting a new OTP
-NAME_PATTERN = re.compile(r"[^\W\d_]+(?:[ '’-][^\W\d_]+)*")
+NAME_PATTERN = r"\A[^\W\d_]+(?:[ '’-][^\W\d_]+)*\Z"
 
 
 class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
@@ -63,7 +63,7 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
         if len(value) < 2 or len(value) > 50:
             raise ValidationError("Name must be between 2 and 50 characters")
 
-        if not NAME_PATTERN.fullmatch(value):
+        if not re.fullmatch(NAME_PATTERN, value):
             raise ValidationError("Name contains invalid characters")
 
         return value

@@ -51,3 +51,13 @@ def get_client_ip(request) -> str | None:
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
     if not forwarded:
         return remote_ip
+
+    forwarded_ips = [part.strip() for part in forwarded.split(",")]
+    if len(forwarded_ips) < trusted_proxy_count:
+        return remote_ip
+
+    client_ip = forwarded_ips[-trusted_proxy_count]
+    try:
+        return str(ip_address(client_ip))
+    except ValueError:
+        return remote_ip

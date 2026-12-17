@@ -53,6 +53,24 @@ class SignupTests(AuthAPITestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    def test_signup_rejects_digit_in_name_on_first_name_field(self):
+        response = self.client.post(
+            "/api/v1/users/signup",
+            {
+                "email": "digitname@example.com",
+                "first_name": "Jo3hn",
+                "last_name": "User",
+                "password": "NewUserPassword@123",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            "first_name",
+            [error["field_name"] for error in response.data["data"]["errors"]],
+        )
+
     def test_signup_rejects_invalid_password(self):
         response = self.client.post(
             "/api/v1/users/signup",

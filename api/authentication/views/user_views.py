@@ -244,13 +244,6 @@ class UserViewSet(viewsets.GenericViewSet):
 
     @action(
         detail=False,
-        methods=["get", "patch"],
-        url_path="profile",
-        url_name="profile",
-        permission_classes=[rest_permissions.IsAuthenticated],
-    )
-    @action(
-        detail=False,
         methods=["post"],
         url_path="otp-verification",
         url_name="otp-verification",
@@ -358,11 +351,24 @@ class UserViewSet(viewsets.GenericViewSet):
             logger.info("Password reset rejected: OTP was invalid or expired")
             raise InvalidInputError("Invalid email or OTP.") from exc
 
+        UserSession.objects.filter(
+            user=user,
+            revoked_at__isnull=True,
+        ).update(revoked_at=timezone.now(), updated_at=timezone.now())
+
         user.set_password(new_password)
         user.failed_login_attempts = 0
         user.is_locked = False
         user.locked_until = None
-        user.save()
+        user.save(
+            update_fields=[
+                "password",
+                "failed_login_attempts",
+                "is_locked",
+                "locked_until",
+                "updated_at",
+            ]
+        )
 
         return api_response(
             message="Password has been reset successfully.",

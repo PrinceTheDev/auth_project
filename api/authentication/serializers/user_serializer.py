@@ -5,12 +5,11 @@ from rest_framework import serializers
 from includes.helpers import validate_django_password, APIResponseSerializer
 from api.authentication.enums import OTPServiceEnums
 from api.authentication.models import User
+from api.authentication.models.user import NAME_PATTERN
 
-
-NAME_REGEX = r"[^\W\d_]+(?:[ '’-][^\W\d_]+)*"
 
 name_validator = RegexValidator(
-    regex=NAME_REGEX,
+    regex=NAME_PATTERN,
     message="Name contains invalid characters",
 )
 

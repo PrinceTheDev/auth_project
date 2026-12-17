@@ -37,6 +37,21 @@ class ProfileAndPasswordTests(AuthAPITestCase):
         self.assertEqual(self.user.first_name, "Janet")
         self.assertEqual(self.user.email, "john@example.com")
 
+    def test_profile_rejects_digit_in_name(self):
+        self.authenticate(self.login()["access"])
+
+        response = self.client.patch(
+            self.profile_url,
+            {"first_name": "Jo3hn"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            "first_name",
+            [error["field_name"] for error in response.data["data"]["errors"]],
+        )
+
     def test_change_password_requires_authentication(self):
         response = self.client.post(
             self.change_password_url,

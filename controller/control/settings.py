@@ -56,9 +56,9 @@ THIRD_PARTY_APPS = [
     "django_ratelimit",
     # 'oauth2_provider',
     "djoser",
+    "silk",
     "social_django",
     "rest_framework_simplejwt.token_blacklist",
-    "silk",
     "drf_standardized_errors",
 ]
 
@@ -67,6 +67,7 @@ LOCAL_APPS = [
     "api.accounts",
     "api.mail",
 ]
+
 
 INSTALLED_APPS = COMMON_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
