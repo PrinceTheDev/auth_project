@@ -36,9 +36,14 @@ class OTPVerificationIPThrottle(SimpleRateThrottle):
     rate = "20/h"
 
     def get_cache_key(self, request, view):
-        service = request.data.get("service")
+        action = getattr(view, "action", None)
 
-        if not service:
+        if action == "forgotten_password_reset":
+            bucket = action
+        else:
+            bucket = request.data.get("service")
+
+        if not bucket:
             return None
 
-        return f"otp:verify:ip:{self.get_ident(request)}:{service}"
+        return f"otp:verify:ip:{self.get_ident(request)}:{bucket}"

@@ -212,3 +212,6 @@ CELERY_TASK_TIME_LIMIT = 60
 
 EMAILS_ENABLED = config("EMAILS_ENABLED", cast=bool, default=True)
 EMAILS_ASYNC = config("EMAILS_ASYNC", cast=bool, default=False)
+
+
+TRUSTED_PROXY_COUNT = config("TRUSTED_PROXY_COUNT", default=0, cast=int)
