@@ -1,4 +1,6 @@
 import secrets
+from ipaddress import ip_address
+from django.conf import settings
 
 from django.contrib.auth.password_validation import validate_password as django_validate
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -31,8 +33,21 @@ def validate_django_password(value: str, user=None) -> str:
 
 
 def get_client_ip(request) -> str | None:
-    """Return the client IP address from the request headers."""
+    """Return a validated client IP, trusting forwarded headers only behind proxies."""
+
+    remote_addr = request.META.get("REMOTE_ADDR")
+    if not remote_addr:
+        return None
+
+    try:
+        remote_ip = str(ip_address(remote_addr.strip()))
+    except ValueError:
+        return None
+
+    trusted_proxy_count = settings.TRUSTED_PROXY_COUNT
+    if trusted_proxy_count <= 0:
+        return remote_ip
+
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR")
+    if not forwarded:
+        return remote_ip

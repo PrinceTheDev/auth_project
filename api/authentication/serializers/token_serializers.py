@@ -112,6 +112,11 @@ class SessionTokenObtainPairSerializer(TokenObtainPairSerializer):
         if not self.user.is_email_verified:
             raise EmailNotVerifiedError()
 
+        ip = get_client_ip(request)
+        if ip:
+            self.user.last_login_ip = ip
+            self.user.save(update_fields=["last_login_ip", "updated_at"])
+
         refresh = RefreshToken(data["refresh"])
         create_user_session(
             user=self.user,

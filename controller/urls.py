@@ -16,6 +16,7 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.conf import settings
 from django.urls import path, include
 from drf_spectacular.views import (
     SpectacularAPIView,
@@ -26,7 +27,7 @@ from drf_spectacular.views import (
 
 urlpatterns = [
     # Admin
-    path("control-center", admin.site.urls),
+    path("control-center/", admin.site.urls),
     # Swagger
     path("api/v1/schema", SpectacularAPIView.as_view(), name="schema"),
     path(
@@ -39,7 +40,10 @@ urlpatterns = [
         SpectacularRedocView.as_view(url_name="schema"),
         name="redoc",
     ),
-    path("silk/", include("silk.urls", namespace="silk")),
     # APPS URLS
     path("api/v1/", include("api.authentication.urls")),
 ]
+
+
+if settings.DEBUG:
+    urlpatterns += [path("silk/", include("silk.urls", namespace="silk"))]

@@ -11,16 +11,17 @@ from .base import AuthAPITestCase
 
 class SignupTests(AuthAPITestCase):
     def test_signup_creates_user_and_otp(self):
-        response = self.client.post(
-            "/api/v1/users/signup",
-            {
-                "email": "newuser@example.com",
-                "first_name": "New",
-                "last_name": "User",
-                "password": "NewUserPassword@123",
-            },
-            format="json",
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                "/api/v1/users/signup",
+                {
+                    "email": "newuser@example.com",
+                    "first_name": "New",
+                    "last_name": "User",
+                    "password": "NewUserPassword@123",
+                },
+                format="json",
+            )
 
         self.assertEqual(response.status_code, 201)
 

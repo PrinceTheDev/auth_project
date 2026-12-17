@@ -1,9 +1,18 @@
 from django.conf import settings as dj_settings
+from django.core.validators import RegexValidator
 from rest_framework import serializers
 
 from includes.helpers import validate_django_password, APIResponseSerializer
 from api.authentication.enums import OTPServiceEnums
 from api.authentication.models import User
+
+
+NAME_REGEX = r"[^\W\d_]+(?:[ '’-][^\W\d_]+)*"
+
+name_validator = RegexValidator(
+    regex=NAME_REGEX,
+    message="Name contains invalid characters",
+)
 
 
 def check_new_password(password: str, **user_fields) -> None:
@@ -22,8 +31,12 @@ def check_new_password(password: str, **user_fields) -> None:
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField()
-    first_name = serializers.CharField(max_length=50)
-    last_name = serializers.CharField(max_length=50)
+    first_name = serializers.CharField(
+        min_length=2, max_length=50, validators=[name_validator]
+    )
+    last_name = serializers.CharField(
+        min_length=2, max_length=50, validators=[name_validator]
+    )
     password = serializers.CharField(write_only=True, style={"input_type": "password"})
 
     class Meta:

@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db import models as dj_models
+from django.db import transaction, models as dj_models
 from django.utils import timezone
 from django.contrib.auth.hashers import check_password
 
@@ -49,31 +49,39 @@ class OTPVerificationToken(PrimaryKeyMixin, DateHistoryMixin):
         user: "User",
         service: str,
     ) -> None:
-        otp_instance = (
-            cls.objects.filter(
-                user=user,
-                service=service,
-                is_used=False,
+        invalid_otp = False
+
+        with transaction.atomic():
+            otp_instance = (
+                cls.objects.select_for_update()
+                .filter(
+                    user=user,
+                    service=service,
+                    is_used=False,
+                )
+                .order_by("-created_at")
+                .first()
             )
-            .order_by("-created_at")
-            .first()
-        )
 
-        if otp_instance is None:
-            raise InvalidInputError("OTP does not exist")
+            if otp_instance is None:
+                raise InvalidInputError("OTP does not exist")
 
-        if otp_instance.expires_at <= timezone.now():
-            raise InvalidInputError("OTP has expired")
+            if otp_instance.expires_at <= timezone.now():
+                raise InvalidInputError("OTP has expired")
 
-        if not check_password(otp, otp_instance.otp_hash):
-            otp_instance.attempts += 1
-            if otp_instance.attempts >= MAX_OTP_ATTEMPTS:
+            if not check_password(otp, otp_instance.otp_hash):
+                otp_instance.attempts += 1
+                if otp_instance.attempts >= MAX_OTP_ATTEMPTS:
+                    otp_instance.is_used = True
+
+                otp_instance.save(update_fields=["attempts", "is_used", "updated_at"])
+                invalid_otp = True
+            else:
                 otp_instance.is_used = True
-            otp_instance.save(update_fields=["attempts", "is_used", "updated_at"])
-            raise InvalidInputError("Invalid OTP")
+                otp_instance.save(update_fields=["is_used", "updated_at"])
 
-        otp_instance.is_used = True
-        otp_instance.save(update_fields=["is_used", "updated_at"])
+        if invalid_otp:
+            raise InvalidInputError("Invalid OTP")
 
 
 ##TODO

@@ -1,7 +1,8 @@
 from django.db import models as dj_models
 from django.db.models.functions import Lower
+from django.core.exceptions import ValidationError
 from django.contrib.auth.models import AbstractUser
-from includes.helpers import PrimaryKeyMixin, DateHistoryMixin, InvalidInputError
+from includes.helpers import PrimaryKeyMixin, DateHistoryMixin
 from .manager import CustomUserManager
 
 import re
@@ -60,10 +61,10 @@ class User(AbstractUser, PrimaryKeyMixin, DateHistoryMixin):
         value = value.strip()
 
         if len(value) < 2 or len(value) > 50:
-            raise InvalidInputError("Name must be between 2 and 50 characters")
+            raise ValidationError("Name must be between 2 and 50 characters")
 
         if not NAME_PATTERN.fullmatch(value):
-            raise InvalidInputError("Name contains invalid characters")
+            raise ValidationError("Name contains invalid characters")
 
         return value
 
