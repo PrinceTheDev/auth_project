@@ -19,7 +19,7 @@ def create_user_session(*, user, refresh_token: RefreshToken, request) -> UserSe
         user=user,
         refresh_token_jti=str(refresh_token["jti"]),
         expires_at=token_expiry(refresh_token),
-        device_name=request.headers.get("X-Device-Name", "")[:500],
+        device_name=request.headers.get("X-Device-Name", "")[:255],
         ip_address=get_client_ip(request),
         user_agent=request.META.get("HTTP_USER_AGENT", "")[:1000],
     )
