@@ -4,13 +4,15 @@ from rest_framework.response import Response
 from rest_framework.decorators import action
 from django.db import transaction
 from django.contrib.auth import get_user_model
-from django.contrib.auth.hashers import make_password
-
 from django.utils import timezone
+from django.contrib.auth.hashers import make_password
 from datetime import timedelta
 from django.conf import settings as dj_settings
+from rest_framework_simplejwt.tokens import RefreshToken
 from api.authentication.serializers import (
     UserRegistrationSerializer,
+    ProfileSerializer,
+    ChangePasswordSerializer,
     OTPVerificationSerializer,
     NewOTPRequestSerializer,
     ForgottenPasswordChangeSerializer,
@@ -25,7 +27,11 @@ from includes.helpers import (
 )
 
 from api.authentication.enums import OTPServiceEnums
-from api.authentication.models import OTPVerificationToken
+from api.authentication.models import (
+    OTPVerificationToken,
+    UserSession,
+)
+from api.authentication.services.tokens import create_user_session
 from api.authentication.throttles import (
     OTPRequestEmailThrottle,
     OTPRequestIPThrottle,
@@ -50,6 +56,18 @@ logger = logging.getLogger(__name__)
         },
         summary="Register a new user",
         tags=["Authentication"],
+    ),
+    profile=extend_schema(
+        request=ProfileSerializer,
+        responses={status.HTTP_200_OK: ProfileSerializer},
+        summary="Retrieve or update the authenticated user's profile",
+        tags=["Profile"],
+    ),
+    change_password=extend_schema(
+        request=ChangePasswordSerializer,
+        responses={status.HTTP_200_OK: APIResponseSerializer},
+        summary="Change the authenticated user's password",
+        tags=["Profile"],
     ),
     verify_otp=extend_schema(
         request=OTPVerificationSerializer,
@@ -78,6 +96,71 @@ logger = logging.getLogger(__name__)
 )
 class UserViewSet(viewsets.GenericViewSet):
     permission_classes = [rest_permissions.AllowAny]
+
+    @action(
+        detail=False,
+        methods=["get", "patch"],
+        url_path="me",
+        url_name="me",
+        permission_classes=[rest_permissions.IsAuthenticated],
+    )
+    def profile(self, request: Request) -> Response:
+        if request.method == "PATCH":
+            serializer = ProfileSerializer(
+                request.user,
+                data=request.data,
+                partial=True,
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+        else:
+            serializer = ProfileSerializer(request.user)
+
+        return api_response(
+            message="Profile retrieved successfully."
+            if request.method == "GET"
+            else "Profile updated successfully.",
+            data=serializer.data,
+        )
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="me/change-password",
+        url_name="change-password",
+        permission_classes=[rest_permissions.IsAuthenticated],
+    )
+    def change_password(self, request: Request) -> Response:
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+
+        with transaction.atomic():
+            user = request.user
+            user.set_password(serializer.validated_data["new_password"])
+            user.save(update_fields=["password", "updated_at"])
+
+            UserSession.objects.filter(
+                user=user,
+                revoked_at__isnull=True,
+            ).update(revoked_at=timezone.now(), updated_at=timezone.now())
+
+            refresh = RefreshToken.for_user(user)
+            create_user_session(
+                user=user,
+                refresh_token=refresh,
+                request=request,
+            )
+
+        return api_response(
+            message="Password changed successfully.",
+            data={
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            },
+        )
 
     def _get_email(self, request, serializer):
         return (
@@ -159,6 +242,13 @@ class UserViewSet(viewsets.GenericViewSet):
             status=status.HTTP_201_CREATED,
         )
 
+    @action(
+        detail=False,
+        methods=["get", "patch"],
+        url_path="profile",
+        url_name="profile",
+        permission_classes=[rest_permissions.IsAuthenticated],
+    )
     @action(
         detail=False,
         methods=["post"],

@@ -84,6 +84,51 @@ class UserRegistrationAPIResponseSerializer(APIResponseSerializer):
     data = UserRegistrationResponseSerializer(read_only=True)
 
 
+class ProfileSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(
+        min_length=2, max_length=50, validators=[name_validator]
+    )
+    last_name = serializers.CharField(
+        min_length=2, max_length=50, validators=[name_validator]
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "is_email_verified",
+            "date_joined",
+        ]
+        read_only_fields = ["id", "email", "is_email_verified", "date_joined"]
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(
+        write_only=True, style={"input_type": "password"}
+    )
+    new_password = serializers.CharField(
+        write_only=True, style={"input_type": "password"}
+    )
+
+    def validate(self, attrs: dict) -> dict:
+        user = self.context["request"].user
+        if not user.check_password(attrs["current_password"]):
+            raise serializers.ValidationError(
+                {"current_password": "Current password is incorrect."}
+            )
+
+        check_new_password(
+            attrs["new_password"],
+            email=user.email,
+            first_name=user.first_name,
+            last_name=user.last_name,
+        )
+        return attrs
+
+
 class UserLoginSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     password = serializers.CharField(required=True, write_only=True)
