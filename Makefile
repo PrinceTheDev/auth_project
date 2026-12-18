@@ -1,7 +1,7 @@
 PYTHON := ./ap_venv/bin/python3
 MANAGE := $(PYTHON) manage.py
 
-.PHONY: makemigrations migrate db check test runserver add commit push save
+.PHONY: makemigrations migrate db check test runserver add commit push save worker celery-ping
 
 makemigrations:
 	$(MANAGE) makemigrations
@@ -30,4 +30,11 @@ commit:
 push:
 	git push
 
-save: add commit push
+save:
+	add commit push
+
+worker:
+	celery -A controller.celery:app worker --loglevel=info
+
+celery-ping:
+	celery -A controller.celery:app inspect ping

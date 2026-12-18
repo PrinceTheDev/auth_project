@@ -56,7 +56,6 @@ THIRD_PARTY_APPS = [
     "django_ratelimit",
     # 'oauth2_provider',
     "djoser",
-    "silk",
     "social_django",
     "rest_framework_simplejwt.token_blacklist",
     "drf_standardized_errors",
@@ -71,6 +70,7 @@ LOCAL_APPS = [
 
 INSTALLED_APPS = COMMON_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
+
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
@@ -81,9 +81,11 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "silk.middleware.SilkyMiddleware",
 ]
 
+if DEBUG:
+    INSTALLED_APPS += ["silk"]
+    MIDDLEWARE += ["silk.middleware.SilkyMiddleware"]
 
 ROOT_URLCONF = "controller.urls"
 
@@ -210,6 +212,8 @@ CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_SOFT_TIME_LIMIT = 30
 CELERY_TASK_TIME_LIMIT = 60
+CELERY_TASK_IGNORE_RESULT = True
+
 
 EMAILS_ENABLED = config("EMAILS_ENABLED", cast=bool, default=True)
 EMAILS_ASYNC = config("EMAILS_ASYNC", cast=bool, default=False)
