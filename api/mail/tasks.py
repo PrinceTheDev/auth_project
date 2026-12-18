@@ -1,8 +1,11 @@
 from __future__ import annotations
 from celery import shared_task
-from includes.helpers.mailer import EmailService
+import smtplib
 import logging
+
 from django.conf import settings
+
+from includes.helpers.mailer import EmailService
 
 
 logger = logging.getLogger(__name__)
@@ -10,9 +13,9 @@ logger = logging.getLogger(__name__)
 
 @shared_task(
     bind=True,
-    autoretry_for=(Exception,),
     retry_backoff=True,
     retry_kwargs={"max_retries": 3},
+    auto_retry_for=(smtplib.SMTPException, OSError),
 )
 def send_email_task(self, subject, template_name, context, to_emails, **kwargs):
     """

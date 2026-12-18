@@ -25,6 +25,7 @@ from includes.helpers import (
     InvalidInputError,
     api_response,
 )
+from api.mail.tasks import send_email_task
 
 from api.authentication.enums import OTPServiceEnums
 from api.authentication.models import (
@@ -192,17 +193,37 @@ class UserViewSet(viewsets.GenericViewSet):
             expires_at=timezone.now() + timedelta(minutes=10),
         )
 
+        subject = "OTP from Prince Django Auth"
+        template_name = "general_otp_mail.html"
+        context = {
+            "otp": otp,
+            "full_name": user.get_full_name(),
+            "service": service,
+        }
+        to_emails = [user.email]
+
         def send_email():
+            if dj_settings.EMAILS_ASYNC:
+                try:
+                    send_email_task.delay(
+                        subject=subject,
+                        template_name=template_name,
+                        context=dict(context),
+                        to_emails=list(to_emails),
+                    )
+                except Exception:
+                    logger.exception(
+                        "Failed to queue OTP email for user: %s",
+                        user.email,
+                    )
+                return
+
             try:
                 EmailService.send_email(
-                    subject="OTP from Prince Django Auth",
-                    template_name="general_otp_mail.html",
-                    context={
-                        "otp": otp,
-                        "full_name": user.get_full_name(),
-                        "service": service,
-                    },
-                    to_emails=[user.email],
+                    subject=subject,
+                    template_name=template_name,
+                    context=context,
+                    to_emails=to_emails,
                     fail_silently=False,
                 )
             except Exception:
@@ -340,35 +361,42 @@ class UserViewSet(viewsets.GenericViewSet):
         if user is None:
             raise InvalidInputError("Invalid email or OTP.")
 
-        try:
-            OTPVerificationToken.verify_otp(
-                otp=otp,
-                service=OTPServiceEnums.FORGOT_PASSWORD.value,
-                user=user,
-            )
+        otp_error = None
 
-        except InvalidInputError as exc:
-            logger.info("Password reset rejected: OTP was invalid or expired")
-            raise InvalidInputError("Invalid email or OTP.") from exc
+        with transaction.atomic():
+            try:
+                OTPVerificationToken.verify_otp(
+                    otp=otp,
+                    service=OTPServiceEnums.FORGOT_PASSWORD.value,
+                    user=user,
+                )
 
-        UserSession.objects.filter(
-            user=user,
-            revoked_at__isnull=True,
-        ).update(revoked_at=timezone.now(), updated_at=timezone.now())
+            except InvalidInputError as exc:
+                logger.info("Password reset rejected: OTP was invalid or expired")
+                otp_error = exc
 
-        user.set_password(new_password)
-        user.failed_login_attempts = 0
-        user.is_locked = False
-        user.locked_until = None
-        user.save(
-            update_fields=[
-                "password",
-                "failed_login_attempts",
-                "is_locked",
-                "locked_until",
-                "updated_at",
-            ]
-        )
+            else:
+                UserSession.objects.filter(
+                    user=user,
+                    revoked_at__isnull=True,
+                ).update(revoked_at=timezone.now(), updated_at=timezone.now())
+
+                user.set_password(new_password)
+                user.failed_login_attempts = 0
+                user.is_locked = False
+                user.locked_until = None
+                user.save(
+                    update_fields=[
+                        "password",
+                        "failed_login_attempts",
+                        "is_locked",
+                        "locked_until",
+                        "updated_at",
+                    ]
+                )
+
+        if otp_error is not None:
+            raise InvalidInputError("Invalid email or OTP.")
 
         return api_response(
             message="Password has been reset successfully.",

@@ -6,7 +6,6 @@ from .utils import generate_otp, validate_django_password, get_client_ip
 from .formatters import APIExceptionFormatter
 from .responses import api_response
 from .mailer import EmailService
-from .tasks import send_email_task
 from .validators import MaximumLengthValidator, SymbolRequiredValidator
 
 
@@ -23,7 +22,6 @@ __all__ = [
     "APIExceptionFormatter",
     "api_response",
     "EmailService",
-    "send_email_task",
     "MaximumLengthValidator",
     "SymbolRequiredValidator",
 ]
