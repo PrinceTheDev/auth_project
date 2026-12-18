@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
     bind=True,
     retry_backoff=True,
     retry_kwargs={"max_retries": 3},
-    auto_retry_for=(smtplib.SMTPException, OSError),
+    autoretry_for=(smtplib.SMTPException, OSError),
 )
 def send_email_task(self, subject, template_name, context, to_emails, **kwargs):
     """
